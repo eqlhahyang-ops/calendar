@@ -142,7 +142,7 @@ body { font-family: 'NanumSquareNeo', 'Apple SD Gothic Neo', 'Malgun Gothic', Ar
       <button class="zoom-btn" onclick="zoomIn()" title="확대">+</button>
     </div>
     <button class="btn-outline" onclick="exportData()">데이터 복사</button>
-    <button id="btnBulkUrl" class="btn-outline" onclick="bulkRestoreURLs()" title="구글 시트 N열에서 전체 항목 리얼URL 일괄 업데이트">🔗 URL 일괄복원</button>
+    <button id="btnBulkUrl" class="btn-outline" onclick="bulkRestoreURLs()" title="구글 시트 O열(리얼URL)에서 전체 항목 URL 일괄 업데이트 (브랜드 단독은 M열 프로모션ID도) - 이미 입력된 값은 유지">🔗 URL 일괄복원</button>
     <button class="btn-outline" onclick="restoreFromLocalStorage()" title="기존 브라우저 데이터(리얼URL 포함)를 Firebase로 복구">🔄 로컬 복구</button>
     <button class="btn-outline" onclick="openSubsModal()" title="노출편성 중분류 관리">⚙️</button>
     <button class="btn-outline" onclick="resetData()" style="background:rgba(255,80,50,0.2);">초기화</button>
@@ -240,6 +240,7 @@ body { font-family: 'NanumSquareNeo', 'Apple SD Gothic Neo', 'Malgun Gothic', Ar
         </div>
         <div id="urlSearchStatus" style="font-size:10px;margin-top:3px;color:#999;"></div>
       </div>
+      <div class="form-group full" id="grpPromoId" style="display:none;"><label>프로모션ID</label><input id="f-promoId" type="text" placeholder="프로모션ID 직접 입력 또는 위 '시트에서 찾기'로 URL과 함께 자동 입력"></div>
       <div class="form-group full" id="grpLocation" style="display:none;"><label>장소 (네이버지도 연동)</label><input id="f-location" type="text" placeholder="예) 강남역 2번출구, 서울 성수동 카페"></div>
       <div class="form-group full"><label>메모</label><textarea id="f-memo" placeholder="메모 입력 (선택사항)" rows="2"></textarea></div>
     </div>
@@ -302,7 +303,7 @@ const CAT_COLORS={"프로모션":"#7FB5B0","컨사인먼트":"#9B8EC4","라이�
 const CAT_BG_TINTS={"프로모션":["#f2f8f7","#f7fbfa"],"컨사인먼트":["#f4f2fa","#f8f6fc"],"라이브":["#faf2f3","#fcf7f7"],"노출편성":["#f9f6f1","#fcfaf6"],"개인일정":["#f5f5f5","#fafafa"]};
 const BAR_PALETTES={"프로모션":["#5A9E97","#B0D8D4"],"컨사인먼트":["#7B6EAC","#CBBEE8"],"라이브":["#BC7278","#EEC2C8"],"노출편성":["#B48C5C","#E8D4B4"],"개인일정":["#808080","#C8C8C8"]};
 const DEFAULT_SUBS={
-  "프로모션":["전사프로모션","노크잇 프로모션","패션 연합프로모션","팀 주관프로모션","브랜드 DAY","신상위크"],
+  "프로모션":["전사프로모션","노크잇 프로모션","패션 연합프로모션","브랜드 DAY","신상위크"],
   "컨사인먼트":["브랜드 단독","브랜드 연합"],
   "라이브":["연합라이브","단독라이브"],
   "노출편성":["쇼핑판 최상단(썸)","쇼핑판 최상단(텍)","패션뷰티 최상단","패션뷰티 수동콘텐츠","윈도상세","노크잇","네플스 홈배너"],
@@ -736,7 +737,7 @@ function render(){
         bar.addEventListener('mouseenter',()=>{const tip=document.getElementById('tooltip');
           const locHtml=p.location?`<div class="tr"><span class="tk">장소</span><a href="https://map.naver.com/p/search/${encodeURIComponent(p.location)}" target="_blank" style="color:#7FB5B0;text-decoration:underline;cursor:pointer;">📍 ${p.location}</a></div>`:'';
           const timeHtml=(p.timeStart&&p.timeEnd)?`<div class="tr"><span class="tk">시간</span><span style="background:rgba(255,255,255,0.15);padding:2px 8px;border-radius:6px;font-weight:800;font-size:12px;letter-spacing:0.5px;">⏰ ${p.timeStart} ~ ${p.timeEnd}</span></div>`:'';
-          tip.innerHTML=`<div class="tt">${p.name}</div><div class="tr"><span class="tk">분류</span>${p.cat} > ${p.sub}</div><div class="tr"><span class="tk">기간</span>${p.start} ~ ${p.end}</div>${timeHtml}<div class="tr"><span class="tk">거래액</span><b style="color:#C9A87C;">${p.target>0?p.target+'억':'-'}</b>${p.target>0?' / 실적 <b style="color:'+(p.actual/p.target>=1?'#7FB5B0':p.actual/p.target>=0.7?'#C9A87C':'#D4929A')+';">'+(p.actual||0)+'억</b> (<b>'+Math.round((p.actual||0)/p.target*100)+'%</b>)':''}</div>${p.priority?'<div class="tr"><span class="tk">우선순위</span><span style="background:'+(p.priority==='urgent'?'#FF2D2D':'rgba(255,215,0,0.9)')+';color:'+(p.priority==='urgent'?'white':'#6B3A00')+';padding:1px 7px;border-radius:8px;font-weight:700;">'+(p.priority==='urgent'?'긴급':'중요')+'</span></div>':''}${p.url?'<div class="tr"><span class="tk">URL</span><a href="'+p.url+'" target="_blank" style="color:#7FB5B0;text-decoration:underline;cursor:pointer;">🔗 링크 열기</a></div>':''}${locHtml}${p.memo?'<div class="tr"><span class="tk">메모</span>'+p.memo+'</div>':''}<div style="margin-top:5px;font-size:9px;opacity:0.5;">클릭→수정 | 드래그→이동${p.location?' | 장소 클릭→네이버지도':''}</div>`;tip.classList.add('show');});
+          tip.innerHTML=`<div class="tt">${p.name}</div><div class="tr"><span class="tk">분류</span>${p.cat} > ${p.sub}</div><div class="tr"><span class="tk">기간</span>${p.start} ~ ${p.end}</div>${timeHtml}<div class="tr"><span class="tk">거래액</span><b style="color:#C9A87C;">${p.target>0?p.target+'억':'-'}</b>${p.target>0?' / 실적 <b style="color:'+(p.actual/p.target>=1?'#7FB5B0':p.actual/p.target>=0.7?'#C9A87C':'#D4929A')+';">'+(p.actual||0)+'억</b> (<b>'+Math.round((p.actual||0)/p.target*100)+'%</b>)':''}</div>${p.priority?'<div class="tr"><span class="tk">우선순위</span><span style="background:'+(p.priority==='urgent'?'#FF2D2D':'rgba(255,215,0,0.9)')+';color:'+(p.priority==='urgent'?'white':'#6B3A00')+';padding:1px 7px;border-radius:8px;font-weight:700;">'+(p.priority==='urgent'?'긴급':'중요')+'</span></div>':''}${p.promoId?'<div class="tr"><span class="tk">프로모션ID</span>'+p.promoId+'</div>':''}${p.url?'<div class="tr"><span class="tk">URL</span><a href="'+p.url+'" target="_blank" style="color:#7FB5B0;text-decoration:underline;cursor:pointer;">🔗 링크 열기</a></div>':''}${locHtml}${p.memo?'<div class="tr"><span class="tk">메모</span>'+p.memo+'</div>':''}<div style="margin-top:5px;font-size:9px;opacity:0.5;">클릭→수정 | 드래그→이동${p.location?' | 장소 클릭→네이버지도':''}</div>`;tip.classList.add('show');});
         bar.addEventListener('mousemove',ev=>{const tip=document.getElementById('tooltip');tip.style.left=(ev.clientX+14)+'px';tip.style.top=(ev.clientY-10)+'px';});
         bar.addEventListener('mouseleave',()=>{setTimeout(()=>{const tip=document.getElementById('tooltip');if(!tip.matches(':hover'))tip.classList.remove('show');},200);});
         gr.appendChild(bar);
@@ -777,6 +778,7 @@ function toggleTimeFields(){
   document.getElementById('grpUrlLive').style.display=(cat==='개인일정')?'none':'';
   document.getElementById('urlLabel').textContent=isLive?'라이브 ID':'리얼 URL';
   document.getElementById('f-url').placeholder=isLive?'라이브 ID 직접 입력 또는 시트에서 자동 검색':'URL 직접 입력 또는 시트에서 자동 검색';
+  document.getElementById('grpPromoId').style.display=(cat==='컨사인먼트'&&sub==='브랜드 단독')?'':'none';
   const isMeeting=(cat==='개인일정'&&sub==='미팅');
   document.getElementById('grpLocation').style.display=isMeeting?'':'none';
   const isPersonal=(cat==='개인일정');
@@ -809,10 +811,10 @@ function openModal(item=null,defaultCat=null,defaultSub=null,defaultDate=null){
   document.getElementById('btnDelete').style.display=item?'block':'none';
   const ce=document.getElementById('f-cat');ce.value=item?item.cat:(defaultCat||'프로모션');
   updateSubOptions();
-  if(item){document.getElementById('f-sub').value=item.sub;document.getElementById('f-name').value=item.name;document.getElementById('f-start').value=item.start;document.getElementById('f-end').value=item.end;document.getElementById('f-timeStart').value=item.timeStart||'09:00';document.getElementById('f-timeEnd').value=item.timeEnd||'18:00';document.getElementById('f-repeat').value=item.repeat||'';document.getElementById('f-repeatUntil').value=item.repeatUntil||'2026-12-31';document.getElementById('f-target').value=item.target||0;document.getElementById('f-actual').value=item.actual||0;document.getElementById('f-status').value=item.status;document.getElementById('f-priority').value=item.priority||'';document.getElementById('f-url').value=item.url||'';document.getElementById('f-location').value=item.location||'';document.getElementById('f-memo').value=item.memo||'';
+  if(item){document.getElementById('f-sub').value=item.sub;document.getElementById('f-name').value=item.name;document.getElementById('f-start').value=item.start;document.getElementById('f-end').value=item.end;document.getElementById('f-timeStart').value=item.timeStart||'09:00';document.getElementById('f-timeEnd').value=item.timeEnd||'18:00';document.getElementById('f-repeat').value=item.repeat||'';document.getElementById('f-repeatUntil').value=item.repeatUntil||'2027-12-31';document.getElementById('f-target').value=item.target||0;document.getElementById('f-actual').value=item.actual||0;document.getElementById('f-status').value=item.status;document.getElementById('f-priority').value=item.priority||'';document.getElementById('f-url').value=item.url||'';document.getElementById('f-promoId').value=item.promoId||'';document.getElementById('f-location').value=item.location||'';document.getElementById('f-memo').value=item.memo||'';
   if(item.color){document.getElementById('f-color').value=item.color;document.getElementById('f-color-label').textContent=item.color;document.getElementById('f-color-reset').style.display='inline';}else{document.getElementById('f-color').value='#7FB5B0';document.getElementById('f-color-label').textContent='자동';document.getElementById('f-color-reset').style.display='none';}
   multiDates=[];renderMultiDates();document.getElementById('f-liveCheck').checked=false;document.getElementById('liveLinkFields').style.display='none';}
-  else{document.getElementById('f-sub').value=defaultSub||(CAT_SUBS[ce.value]||[''])[0];document.getElementById('f-name').value='';const ds=defaultDate||(new Date().toISOString().slice(0,10));document.getElementById('f-start').value=ds;document.getElementById('f-end').value=ds;document.getElementById('f-timeStart').value='09:00';document.getElementById('f-timeEnd').value='18:00';document.getElementById('f-repeat').value='';document.getElementById('f-repeatUntil').value='2026-12-31';document.getElementById('f-target').value=0;document.getElementById('f-actual').value=0;document.getElementById('f-status').value='진행예정';document.getElementById('f-priority').value='';document.getElementById('f-url').value='';document.getElementById('f-location').value='';document.getElementById('f-memo').value='';
+  else{document.getElementById('f-sub').value=defaultSub||(CAT_SUBS[ce.value]||[''])[0];document.getElementById('f-name').value='';const ds=defaultDate||(new Date().toISOString().slice(0,10));document.getElementById('f-start').value=ds;document.getElementById('f-end').value=ds;document.getElementById('f-timeStart').value='09:00';document.getElementById('f-timeEnd').value='18:00';document.getElementById('f-repeat').value='';document.getElementById('f-repeatUntil').value='2027-12-31';document.getElementById('f-target').value=0;document.getElementById('f-actual').value=0;document.getElementById('f-status').value='진행예정';document.getElementById('f-priority').value='';document.getElementById('f-url').value='';document.getElementById('f-promoId').value='';document.getElementById('f-location').value='';document.getElementById('f-memo').value='';
   document.getElementById('f-color').value='#7FB5B0';document.getElementById('f-color-label').textContent='자동';document.getElementById('f-color-reset').style.display='none';
   multiDates=defaultDate?[ds]:[];document.getElementById('f-multiDateInput').value=ds;renderMultiDates();
   document.getElementById('f-liveCheck').checked=false;document.getElementById('liveLinkFields').style.display='none';document.getElementById('f-liveDate').value='';document.getElementById('f-liveTimeS').value='19:00';document.getElementById('f-liveTimeE').value='20:00';}
@@ -853,7 +855,7 @@ function saveItem(){
     saveData(items);closeModal();render();return;
   }
   const customColor=document.getElementById('f-color-label').textContent==='자동'?'':document.getElementById('f-color').value;
-  const p={id:editingId!==null?editingId:nextId++,cat:cat_,sub:sub_,name:name_,start:document.getElementById('f-start').value,end:document.getElementById('f-end').value||document.getElementById('f-start').value,timeStart:hasTime?document.getElementById('f-timeStart').value:'',timeEnd:hasTime?document.getElementById('f-timeEnd').value:'',target:parseFloat(document.getElementById('f-target').value)||0,actual:parseFloat(document.getElementById('f-actual').value)||0,status:document.getElementById('f-status').value,priority:document.getElementById('f-priority').value,url:document.getElementById('f-url').value.trim(),location:document.getElementById('f-location').value.trim(),memo:document.getElementById('f-memo').value.trim(),color:customColor};
+  const p={id:editingId!==null?editingId:nextId++,cat:cat_,sub:sub_,name:name_,start:document.getElementById('f-start').value,end:document.getElementById('f-end').value||document.getElementById('f-start').value,timeStart:hasTime?document.getElementById('f-timeStart').value:'',timeEnd:hasTime?document.getElementById('f-timeEnd').value:'',target:parseFloat(document.getElementById('f-target').value)||0,actual:parseFloat(document.getElementById('f-actual').value)||0,status:document.getElementById('f-status').value,priority:document.getElementById('f-priority').value,url:document.getElementById('f-url').value.trim(),...((cat_==='컨사인먼트'&&sub_==='브랜드 단독')?{promoId:document.getElementById('f-promoId').value.trim()}:{}),location:document.getElementById('f-location').value.trim(),memo:document.getElementById('f-memo').value.trim(),color:customColor};
   if((!isExposure||isWindow)&&p.start>p.end){alert('시작일이 종료일보다 늦을 수 없습니다.');return;}
   const repeatVal=document.getElementById('f-repeat').value;
   const repeatUntil=document.getElementById('f-repeatUntil').value||'2027-12-31';
@@ -960,6 +962,8 @@ document.getElementById('f-actual').addEventListener('input',calcRate);
 
 /* === Google Sheet URL 자동 매칭 === */
 const SHEET_JSONP_URL='https://docs.google.com/spreadsheets/d/1FSycaluGLIRwcLkKsiyp2oBWXWDqTQSAyd4Is0RPhDE/gviz/tq?gid=481243323&tqx=responseHandler:sheetCallback';
+/* 시트 컬럼 인덱스 (A=0). 시트 구조가 바뀌면 여기만 수정하세요. (2026-11 시트 개편 기준: M=프로모션 ID, O=리얼 URL, Q=라이브 ID) */
+const SHEET_COL={promoId:12/*M*/,url:14/*O*/,liveId:16/*Q*/};
 
 function sheetDateToISO(dateStr){
   if(!dateStr)return '';
@@ -1022,6 +1026,7 @@ async function searchSheet(){
   const statusEl=document.getElementById('urlSearchStatus');
   const btn=document.querySelector('.btn-sheet-search');
   const fieldLabel=isLive?'라이브 ID':'리얼 URL';
+  const wantPromo=(cat==='컨사인먼트'&&document.getElementById('f-sub').value==='브랜드 단독'); /* 브랜드 단독행사: 프로모션ID(M열)도 함께 불러옴 */
 
   if(!name){statusEl.textContent='⚠️ 일정명을 먼저 입력해주세요.';statusEl.style.color='#D4929A';return;}
   if(!startDate||!endDate){statusEl.textContent='⚠️ 시작일/종료일을 먼저 입력해주세요.';statusEl.style.color='#D4929A';return;}
@@ -1033,7 +1038,7 @@ async function searchSheet(){
     const resp=await fetchSheetData();
     if(resp.status==='error')throw new Error('시트 응답 오류');
     const rows=resp.table.rows;
-    const colIdx=isLive?15:13;
+    const colIdx=isLive?SHEET_COL.liveId:SHEET_COL.url;
 
     let found=null;let nameOnly=null;
     for(let i=0;i<rows.length;i++){
@@ -1051,20 +1056,24 @@ async function searchSheet(){
       const sheetStart=sF||sR;
       const sheetEnd=eF||eR;
       const val=getGvizCellValue(cells[colIdx]).trim();
-      if(!nameOnly)nameOnly={eventName,sheetStart,sheetEnd,hasVal:!!val};
+      const pid=wantPromo?getGvizCellValue(cells[SHEET_COL.promoId]).trim():'';
+      if(!nameOnly)nameOnly={eventName,sheetStart,sheetEnd,hasVal:!!val,hasPid:!!pid};
       const dateMatch=isLive
         ?(sheetStart.slice(0,7)===startDate.slice(0,7)||sheetEnd.slice(0,7)===startDate.slice(0,7))
         :(sheetStart===startDate&&sheetEnd===endDate);
-      if(dateMatch&&val){
-        found={url:val,eventName};break;
+      if(dateMatch&&(val||pid)){
+        found={url:val,promoId:pid,eventName};break;
       }
     }
 
     if(found){
-      document.getElementById('f-url').value=found.url;
-      statusEl.textContent=`✅ "${found.eventName}" ${fieldLabel} 매칭 성공!`;statusEl.style.color='#7FB5B0';
+      if(found.url)document.getElementById('f-url').value=found.url;
+      if(wantPromo&&found.promoId)document.getElementById('f-promoId').value=found.promoId;
+      const got=[found.url?fieldLabel:'',(wantPromo&&found.promoId)?'프로모션ID':''].filter(Boolean).join(' · ');
+      const miss=[found.url?'':fieldLabel,(wantPromo&&!found.promoId)?'프로모션ID':''].filter(Boolean).join(' · ');
+      statusEl.textContent=`✅ "${found.eventName}" ${got} 매칭 성공!`+(miss?` (시트에 ${miss} 없음)`:'');statusEl.style.color='#7FB5B0';
     }else if(nameOnly){
-      statusEl.innerHTML=`❌ 이름 매칭됨: "${nameOnly.eventName}"<br>시트 날짜: ${nameOnly.sheetStart||'?'} ~ ${nameOnly.sheetEnd||'?'} / 입력 날짜: ${startDate} ~ ${endDate} / ${fieldLabel}: ${nameOnly.hasVal?'있음':'없음'}`;statusEl.style.color='#D4929A';
+      statusEl.innerHTML=`❌ 이름 매칭됨: "${nameOnly.eventName}"<br>시트 날짜: ${nameOnly.sheetStart||'?'} ~ ${nameOnly.sheetEnd||'?'} / 입력 날짜: ${startDate} ~ ${endDate} / ${fieldLabel}: ${nameOnly.hasVal?'있음':'없음'}${wantPromo?' / 프로모션ID: '+(nameOnly.hasPid?'있음':'없음'):''}`;statusEl.style.color='#D4929A';
     }else{
       statusEl.textContent=`❌ "${name}" 이름이 포함된 행사를 찾을 수 없습니다.`;statusEl.style.color='#D4929A';
     }
@@ -1085,7 +1094,9 @@ async function bulkRestoreURLs(){
     const rows=resp.table.rows;
     let updated=0;
     const newItems=items.map(p=>{
-      if(p.url)return p; // 이미 URL 있으면 유지
+      const isSolo=(p.cat==='컨사인먼트'&&p.sub==='브랜드 단독');
+      const needUrl=!p.url,needPromo=isSolo&&!p.promoId;
+      if(!needUrl&&!needPromo)return p; // 이미 채워져 있으면 유지
       let found=null;
       for(let i=0;i<rows.length;i++){
         const cells=rows[i].c;
@@ -1093,9 +1104,10 @@ async function bulkRestoreURLs(){
         const eventName=getGvizCellValue(cells[1]);
         if(!eventName)continue;
         if(!fuzzyMatch(p.name,extractBrandName(eventName)))continue;
-        const colIdx=(p.cat==='라이브')?15:13; // N열=13, P열=15(라이브ID)
-        const val=getGvizCellValue(cells[colIdx]).trim();
-        if(!val)continue;
+        const colIdx=(p.cat==='라이브')?SHEET_COL.liveId:SHEET_COL.url; // O열=리얼URL, Q열=라이브ID
+        const val=needUrl?getGvizCellValue(cells[colIdx]).trim():'';
+        const pid=needPromo?getGvizCellValue(cells[SHEET_COL.promoId]).trim():'';
+        if(!val&&!pid)continue;
         const sF=sheetDateToISO(getGvizCellValue(cells[9]));
         const sR=sheetDateToISO(getGvizCellValue(cells[9],true));
         const eF=sheetDateToISO(getGvizCellValue(cells[10]));
@@ -1105,15 +1117,15 @@ async function bulkRestoreURLs(){
         const dateMatch=(p.cat==='라이브')
           ?(sheetStart.slice(0,7)===p.start.slice(0,7)||sheetEnd.slice(0,7)===p.start.slice(0,7))
           :(sheetStart===p.start&&sheetEnd===p.end);
-        if(dateMatch){found=val;break;}
+        if(dateMatch){found={val,pid};break;}
       }
-      if(found){updated++;return{...p,url:found};}
+      if(found){updated++;return{...p,...(found.val?{url:found.val}:{}),...(found.pid?{promoId:found.pid}:{})};}
       return p;
     });
     items=newItems;
     await fbDB.ref(FB_PATH+'/items').set(items);
     render();
-    showToast(`✅ URL 복원 완료! ${updated}건 업데이트`);
+    showToast(`✅ URL/프로모션ID 복원 완료! ${updated}건 업데이트`);
   }catch(e){
     showToast('❌ 시트 연결 실패: '+e.message);
   }finally{
