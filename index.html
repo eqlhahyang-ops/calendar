@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>2026 개인 캘린더</title>
+<title>2026-2027 개인 캘린더</title>
 <link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/nanum-square-neo.css">
 <!-- Firebase SDK -->
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
@@ -126,7 +126,7 @@ body { font-family: 'NanumSquareNeo', 'Apple SD Gothic Neo', 'Malgun Gothic', Ar
 <body>
 <div class="top-header">
   <div>
-    <div class="header-title">2026 MY CALENDAR</div>
+    <div class="header-title">2026-2027 MY CALENDAR</div>
     <div class="header-sub">바 클릭 → 수정/삭제 &nbsp;|&nbsp; 바 드래그 → 다른 행으로 이동 &nbsp;|&nbsp; 행에 마우스 → + 버튼으로 추가 &nbsp;|&nbsp; 자동저장</div>
   </div>
   <div class="header-actions">
@@ -160,15 +160,7 @@ body { font-family: 'NanumSquareNeo', 'Apple SD Gothic Neo', 'Malgun Gothic', Ar
   <div class="filter-sep"></div>
   <span class="filter-label">월 이동</span>
   <button class="filter-btn" data-f="today" data-v="today" style="background:#1a1a1a;color:white;border-color:#1a1a1a;font-weight:700;">오늘</button>
-  <button class="filter-btn" data-f="month" data-v="0">4</button>
-  <button class="filter-btn" data-f="month" data-v="25">5</button>
-  <button class="filter-btn" data-f="month" data-v="56">6</button>
-  <button class="filter-btn" data-f="month" data-v="86">7</button>
-  <button class="filter-btn" data-f="month" data-v="117">8</button>
-  <button class="filter-btn" data-f="month" data-v="148">9</button>
-  <button class="filter-btn" data-f="month" data-v="178">10</button>
-  <button class="filter-btn" data-f="month" data-v="209">11</button>
-  <button class="filter-btn" data-f="month" data-v="239">12</button>
+  <span id="monthBtns" style="display:contents;"></span>
   <div class="filter-sep"></div>
   <div style="display:flex;align-items:center;gap:4px;">
     <input id="searchInput" type="text" placeholder="🔍 일정 검색..." style="border:1.5px solid #d0d0d0;border-radius:14px;padding:3px 11px;font-size:11px;font-family:inherit;width:140px;outline:none;" oninput="searchItems()" onkeydown="if(event.key==='Enter')searchNext()">
@@ -219,7 +211,7 @@ body { font-family: 'NanumSquareNeo', 'Apple SD Gothic Neo', 'Malgun Gothic', Ar
       <div class="form-group" id="timeStartGroup" style="display:none;"><label>시작 시간</label><input id="f-timeStart" type="time" value="09:00"></div>
       <div class="form-group" id="timeEndGroup" style="display:none;"><label>종료 시간</label><input id="f-timeEnd" type="time" value="18:00"></div>
       <div class="form-group" id="grpRepeat" style="display:none;"><label>반복</label><select id="f-repeat"><option value="">반복 없음</option><option value="weekly">매주</option><option value="biweekly">격주</option><option value="monthly">매월</option><option value="mon">매주 월요일</option><option value="tue">매주 화요일</option><option value="wed">매주 수요일</option><option value="thu">매주 목요일</option><option value="fri">매주 금요일</option></select></div>
-      <div class="form-group" id="grpRepeatUntil" style="display:none;"><label>반복 종료일</label><input id="f-repeatUntil" type="date" value="2026-12-31"></div>
+      <div class="form-group" id="grpRepeatUntil" style="display:none;"><label>반복 종료일</label><input id="f-repeatUntil" type="date" value="2027-12-31"></div>
       <div class="form-group full" id="grpLiveLink" style="display:none;border-top:1px solid #e8e8e8;padding-top:12px;margin-top:4px;">
         <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
           <input type="checkbox" id="f-liveCheck" onchange="toggleLiveLink()" style="width:15px;height:15px;cursor:pointer;">
@@ -297,10 +289,10 @@ const firebaseConfig = {
 };
 firebase.initializeApp(firebaseConfig);
 const fbDB = firebase.database();
-const FB_PATH = 'cal2026'; // Firebase 저장 경로 (변경 가능)
+const FB_PATH = 'cal2026'; // Firebase 저장 경로 (2027 확장 후에도 기존 데이터 유지를 위해 그대로 사용)
 // ====================================================
 
-const YEAR=2026, MONTH_START=4, MONTH_END=12, CAT_W=72, SUB_W=130, BAR_GAP=5, ROW_PAD=6;
+const YEAR=2026, END_YEAR=2027, MONTH_START=4, MONTH_END=12, CAT_W=72, SUB_W=130, BAR_GAP=5, ROW_PAD=6;
 const ZOOM_STEPS=[16,20,24,28,36,44,56,68,84];
 let zoomIdx=4;
 let DAY_W=ZOOM_STEPS[zoomIdx], BAR_H=28;
@@ -316,7 +308,7 @@ const DEFAULT_SUBS={
   "노출편성":["쇼핑판 최상단(썸)","쇼핑판 최상단(텍)","패션뷰티 최상단","패션뷰티 수동콘텐츠","윈도상세","노크잇","네플스 홈배너"],
   "개인일정":["연차","미팅","기타"]
 };
-/* 2026 한국 공휴일 */
+/* 2026~2027 한국 공휴일 */
 const HOLIDAYS={
   '2026-01-01':'신정','2026-01-29':'설날','2026-01-30':'설날','2026-01-31':'설날',
   '2026-02-02':'대체공휴일(설날)',
@@ -326,7 +318,17 @@ const HOLIDAYS={
   '2026-08-15':'광복절',
   '2026-09-24':'추석','2026-09-25':'추석','2026-09-26':'추석','2026-09-28':'대체공휴일(추석)',
   '2026-10-03':'개천절','2026-10-05':'대체공휴일(개천절)','2026-10-09':'한글날',
-  '2026-12-25':'크리스마스'
+  '2026-12-25':'크리스마스',
+  '2027-01-01':'신정',
+  '2027-02-06':'설날','2027-02-07':'설날','2027-02-08':'설날','2027-02-09':'대체공휴일(설날)',
+  '2027-03-01':'삼일절',
+  '2027-05-01':'근로자의날','2027-05-03':'대체공휴일(근로자의날)','2027-05-05':'어린이날','2027-05-13':'부처님오신날',
+  '2027-06-06':'현충일',
+  '2027-07-17':'제헌절','2027-07-19':'대체공휴일(제헌절)',
+  '2027-08-15':'광복절','2027-08-16':'대체공휴일(광복절)',
+  '2027-09-14':'추석','2027-09-15':'추석','2027-09-16':'추석',
+  '2027-10-03':'개천절','2027-10-04':'대체공휴일(개천절)','2027-10-09':'한글날','2027-10-11':'대체공휴일(한글날)',
+  '2027-12-25':'크리스마스','2027-12-27':'대체공휴일(크리스마스)'
 };
 const CAT_SUBS={};
 Object.keys(DEFAULT_SUBS).forEach(cat=>{CAT_SUBS[cat]=[...DEFAULT_SUBS[cat]];});
@@ -456,13 +458,15 @@ const DEFAULT_DATA=[
 ];
 
 const yearStart=new Date(YEAR,3,6); /* 2026-04-06 시작 */
-const yearEnd=new Date(YEAR,MONTH_END-1+1,0);
+const yearEnd=new Date(END_YEAR,MONTH_END,0); /* 2027-12-31 */
 function daysInMonth(y,m){return new Date(y,m,0).getDate();}
 function daysBetween(a,b){return Math.round((b-a)/86400000);}
 const totalDays=daysBetween(yearStart,yearEnd)+1;
 const today=new Date();today.setHours(0,0,0,0);
 const todayOff=daysBetween(yearStart,today);
-const MONTHS=[];for(let m=MONTH_START;m<=MONTH_END;m++){MONTHS.push({y:YEAR,m,days:daysInMonth(YEAR,m)});}
+const MONTHS=[];for(let y=YEAR;y<=END_YEAR;y++){const ms=(y===YEAR?MONTH_START:1),me=(y===END_YEAR?MONTH_END:12);for(let m=ms;m<=me;m++){MONTHS.push({y,m,days:daysInMonth(y,m)});}}
+/* 월 이동 버튼: MONTHS 기준으로 생성 (연도 라벨 포함). 클릭 핸들러는 아래 .filter-btn 바인딩에서 연결됨 */
+(function(){const box=document.getElementById('monthBtns');if(!box)return;let lastY=0,html='';MONTHS.forEach(mo=>{if(mo.y!==lastY){html+=`<span class="filter-label" style="margin-left:${lastY?'6px':'0'};">${mo.y}</span>`;lastY=mo.y;}const idx=Math.max(0,daysBetween(yearStart,new Date(mo.y,mo.m-1,1)));html+=`<button class="filter-btn" data-f="month" data-v="${idx}">${mo.m}</button>`;});box.innerHTML=html;})();
 document.getElementById('todayBadge').textContent=`오늘: ${today.getFullYear()}.${String(today.getMonth()+1).padStart(2,'0')}.${String(today.getDate()).padStart(2,'0')}`;
 const catLegend=document.getElementById('catLegend');
 Object.entries(CAT_COLORS).forEach(([k,v])=>{catLegend.innerHTML+=`<div class="legend-item"><div class="legend-dot" style="background:${v};"></div>${k}</div>`;});
@@ -620,17 +624,17 @@ function render(){
   const totalW=dp.totalW;
   let wkH='',dH='',wH='';
   /* 주 헤더 + 날짜/요일 */
-  let curWk='',wkW=0,wkFirstDay=0,wkLastDay=0,wkMonth=0;
+  let curWk='',wkW=0,wkFirstDay=0,wkLastDay=0,wkMonth=0,wkYear=0;
   for(let i=0;i<=totalDays;i++){
     const wk=i<totalDays?getWeekKey(i):'END';
     if(wk!==curWk&&curWk){
       const collapsed=collapsedWeeks.has(curWk);
       const bg=wkMonth%2===0?'#f0f0f0':'#e4e4e4';
-      const label=`${wkMonth}/${wkFirstDay}~${wkLastDay}`;
+      const label=(wkMonth===1&&wkFirstDay<=7?`${wkYear} `:'')+`${wkMonth}/${wkFirstDay}~${wkLastDay}`;
       wkH+=`<div onclick="toggleWeek('${curWk}')" style="width:${wkW}px;min-width:${wkW}px;height:20px;line-height:20px;text-align:center;font-size:9px;font-weight:700;cursor:pointer;background:${collapsed?'#c8c8c8':bg};border-right:1px solid #bbb;color:${collapsed?'#555':'#333'};user-select:none;overflow:hidden;writing-mode:${collapsed?'vertical-rl':'horizontal-tb'};" title="${collapsed?'펼치기':'접기'}: ${wkMonth}월 ${wkFirstDay}~${wkLastDay}일">${collapsed?wkMonth+'월':label}</div>`;
     }
     if(i>=totalDays)break;
-    if(wk!==curWk){curWk=wk;wkW=0;const d=new Date(yearStart.getTime()+i*86400000);wkMonth=d.getMonth()+1;wkFirstDay=d.getDate();}
+    if(wk!==curWk){curWk=wk;wkW=0;const d=new Date(yearStart.getTime()+i*86400000);wkMonth=d.getMonth()+1;wkFirstDay=d.getDate();wkYear=d.getFullYear();}
     wkW+=dp.widths[i];
     const dtL=new Date(yearStart.getTime()+i*86400000);wkLastDay=dtL.getDate();
     const dt=new Date(yearStart.getTime()+i*86400000);const dow=dt.getDay();const we=dow===0||dow===6;const isMon=dow===1;const td=i===todayOff;
@@ -644,7 +648,8 @@ function render(){
       const isHoliday=holiday||we;
       const fc=(holiday||dow===0)?'#CC0000':we?'#D4929A':'#333';
       const bg=td?'background:#1a1a1a;color:white;':'';
-      const weekBorder=isMon?'border-left:2px solid #bbb;':'';
+      const isNewYear=dt.getMonth()===0&&dt.getDate()===1;
+      const weekBorder=isNewYear?'border-left:2px solid #1a1a1a;':isMon?'border-left:2px solid #bbb;':'';
       const hTitle=holiday?` title="${holiday}"`:'';
       dH+=`<div class="day-cell${we?' we':''}${td?' td':''}"${hTitle} style="width:${w}px;min-width:${w}px;height:14px;line-height:14px;color:${td?'white':fc};${bg}${weekBorder}">${dt.getDate()}</div>`;
       wH+=`<div class="day-cell${we?' we':''}"${hTitle} style="width:${w}px;min-width:${w}px;height:12px;line-height:12px;color:${fc};${weekBorder}">${holiday?'🔴':DOW_KR[dow]}</div>`;
@@ -707,7 +712,7 @@ function render(){
       gr.addEventListener('dragover',ev=>{ev.preventDefault();ev.dataTransfer.dropEffect='move';gr.classList.add('drag-over');});
       gr.addEventListener('dragleave',()=>gr.classList.remove('drag-over'));
       gr.addEventListener('drop',ev=>{ev.preventDefault();gr.classList.remove('drag-over');const pid=parseInt(ev.dataTransfer.getData('text/plain'));const item=items.find(x=>x.id===pid);if(item&&(item.cat!==cat||item.sub!==sub)){item.cat=cat;item.sub=sub;saveData(items);render();}});
-      for(let i=0;i<totalDays;i++){const d=new Date(yearStart.getTime()+i*86400000);const dow=d.getDay();const dk=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;const isH=!!HOLIDAYS[dk];if(isH){const hb=document.createElement('div');hb.style.cssText=`position:absolute;top:0;bottom:0;left:${dp.pos[i]}px;width:${dp.widths[i]}px;background:rgba(204,0,0,0.08);pointer-events:none;z-index:0;`;gr.appendChild(hb);}else if(dow===0||dow===6){const bg=document.createElement('div');bg.style.cssText=`position:absolute;top:0;bottom:0;left:${dp.pos[i]}px;width:${dp.widths[i]}px;background:rgba(0,0,0,0.025);pointer-events:none;z-index:0;`;gr.appendChild(bg);}if(dow===1){const wl=document.createElement('div');wl.style.cssText=`position:absolute;top:0;bottom:0;left:${dp.pos[i]}px;width:2px;background:#bbb;pointer-events:none;z-index:1;`;gr.appendChild(wl);}}
+      for(let i=0;i<totalDays;i++){const d=new Date(yearStart.getTime()+i*86400000);const dow=d.getDay();const dk=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;const isH=!!HOLIDAYS[dk];if(isH){const hb=document.createElement('div');hb.style.cssText=`position:absolute;top:0;bottom:0;left:${dp.pos[i]}px;width:${dp.widths[i]}px;background:rgba(204,0,0,0.08);pointer-events:none;z-index:0;`;gr.appendChild(hb);}else if(dow===0||dow===6){const bg=document.createElement('div');bg.style.cssText=`position:absolute;top:0;bottom:0;left:${dp.pos[i]}px;width:${dp.widths[i]}px;background:rgba(0,0,0,0.025);pointer-events:none;z-index:0;`;gr.appendChild(bg);}if(dow===1||(d.getMonth()===0&&d.getDate()===1)){const wl=document.createElement('div');const ny=d.getMonth()===0&&d.getDate()===1;wl.style.cssText=`position:absolute;top:0;bottom:0;left:${dp.pos[i]}px;width:2px;background:${ny?'#1a1a1a':'#bbb'};pointer-events:none;z-index:1;`;gr.appendChild(wl);}}
       if(todayOff>=0&&todayOff<totalDays){const tl=document.createElement('div');tl.style.cssText=`position:absolute;top:0;bottom:0;left:${dp.pos[todayOff]+dp.widths[todayOff]/2}px;width:2px;background:#FFB800;z-index:5;pointer-events:none;`;gr.appendChild(tl);}
       const pal=BAR_PALETTES[cat]||["#888"];
       placed.forEach((p,pi)=>{
@@ -851,7 +856,7 @@ function saveItem(){
   const p={id:editingId!==null?editingId:nextId++,cat:cat_,sub:sub_,name:name_,start:document.getElementById('f-start').value,end:document.getElementById('f-end').value||document.getElementById('f-start').value,timeStart:hasTime?document.getElementById('f-timeStart').value:'',timeEnd:hasTime?document.getElementById('f-timeEnd').value:'',target:parseFloat(document.getElementById('f-target').value)||0,actual:parseFloat(document.getElementById('f-actual').value)||0,status:document.getElementById('f-status').value,priority:document.getElementById('f-priority').value,url:document.getElementById('f-url').value.trim(),location:document.getElementById('f-location').value.trim(),memo:document.getElementById('f-memo').value.trim(),color:customColor};
   if((!isExposure||isWindow)&&p.start>p.end){alert('시작일이 종료일보다 늦을 수 없습니다.');return;}
   const repeatVal=document.getElementById('f-repeat').value;
-  const repeatUntil=document.getElementById('f-repeatUntil').value||'2026-12-31';
+  const repeatUntil=document.getElementById('f-repeatUntil').value||'2027-12-31';
   if(editingId!==null){const idx=items.findIndex(x=>x.id===editingId);if(idx!==-1)items[idx]=p;}
   else{items.push(p);}
   /* 반복 생성 (새 일정 + 개인일정 + 반복옵션 선택 시) */
@@ -960,7 +965,7 @@ function sheetDateToISO(dateStr){
   if(!dateStr)return '';
   /* "4월 7일" 형식 */
   const m1=dateStr.match(/(\d{1,2})월\s*(\d{1,2})일/);
-  if(m1)return `${YEAR}-${String(parseInt(m1[1])).padStart(2,'0')}-${String(parseInt(m1[2])).padStart(2,'0')}`;
+  if(m1){const mo=parseInt(m1[1]);return `${mo<MONTH_START?END_YEAR:YEAR}-${String(mo).padStart(2,'0')}-${String(parseInt(m1[2])).padStart(2,'0')}`;}
   /* gviz "Date(2026,3,7)" 형식 (month 0-indexed) */
   const m2=dateStr.match(/Date\((\d{4}),(\d{1,2}),(\d{1,2})\)/);
   if(m2)return `${m2[1]}-${String(parseInt(m2[2])+1).padStart(2,'0')}-${String(parseInt(m2[3])).padStart(2,'0')}`;
