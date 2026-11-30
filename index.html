@@ -118,6 +118,47 @@ body { font-family: 'NanumSquareNeo', 'Apple SD Gothic Neo', 'Malgun Gothic', Ar
 .date-chip { display:inline-flex;align-items:center;gap:3px;background:#f0f0f0;border:1px solid #ddd;border-radius:12px;padding:3px 8px 3px 10px;font-size:11px;color:#333; }
 .date-chip button { background:none;border:none;color:#999;cursor:pointer;font-size:13px;padding:0;line-height:1; }
 .date-chip button:hover { color:#CC0000; }
+/* === 날짜별 할 일 === */
+.daynum-row .day-cell { cursor:pointer; position:relative; }
+.daynum-row .day-cell:hover { box-shadow:inset 0 0 0 1px #1a1a1a; }
+.daynum-row .day-cell.todo-pend::after, .daynum-row .day-cell.todo-done::after { content:''; position:absolute; top:1px; right:1px; width:5px; height:5px; border-radius:50%; }
+.daynum-row .day-cell.todo-pend::after { background:#FF6B35; }
+.daynum-row .day-cell.todo-done::after { background:#7FB5B0; }
+.td-chip { float:right; font-size:10px; font-weight:700; line-height:1; padding:2px 6px; border-radius:9px; background:#FFE9DF; color:#C2410C; cursor:pointer; }
+.td-chip.all { background:#E3F1EF; color:#3E7F78; }
+.td-chip.add { background:#f0f0f0; color:#888; opacity:0; transition:opacity 0.1s; }
+.mv-cell:hover .td-chip.add { opacity:1; }
+.td-chip:hover { filter:brightness(0.95); }
+.td-badge { display:inline-block; background:#FF6B35; color:white; border-radius:8px; padding:0 6px; font-size:10px; font-weight:700; margin-left:3px; line-height:15px; }
+.td-badge:empty { display:none; }
+.td-nav { display:flex; align-items:center; gap:6px; margin-bottom:12px; }
+.td-nav button { background:#1a1a1a; color:white; border:none; border-radius:8px; padding:6px 11px; font-size:12px; cursor:pointer; font-family:inherit; font-weight:600; }
+.td-nav button:hover { background:#333; }
+.td-nav .td-today { background:#555; margin-left:auto; }
+.td-nav input[type=date] { border:1.5px solid #d0d0d0; border-radius:8px; padding:4px 6px; font-size:11px; font-family:inherit; color:#555; width:118px; }
+.td-date { flex:1; text-align:center; line-height:1.3; }
+.td-date .td-d1 { font-size:16px; font-weight:800; color:#1a1a1a; }
+.td-date .td-d2 { font-size:11px; color:#888; min-height:14px; }
+.td-sched { display:flex; flex-wrap:wrap; gap:4px; align-items:center; margin-bottom:10px; font-size:10px; color:#888; }
+.td-sched .td-sch { color:white; border-radius:4px; padding:2px 6px; font-weight:600; max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.td-add { display:flex; gap:6px; margin-bottom:8px; }
+.td-add input { flex:1; border:1.5px solid #d0d0d0; border-radius:8px; padding:8px 10px; font-size:12px; font-family:inherit; }
+.td-add input:focus { border-color:#1a1a1a; outline:none; }
+.td-add .btn-save { padding:8px 16px; }
+.td-item { display:flex; align-items:center; gap:8px; padding:6px 4px; border-bottom:1px solid #f0f0f0; font-size:12px; color:#1a1a1a; }
+.td-item input[type=checkbox] { width:15px; height:15px; cursor:pointer; flex-shrink:0; accent-color:#1a1a1a; }
+.td-item .td-text { flex:1; cursor:text; word-break:break-all; line-height:1.4; }
+.td-item.done .td-text { color:#aaa; text-decoration:line-through; }
+.td-item .td-edit { flex:1; border:1.5px solid #1a1a1a; border-radius:6px; padding:3px 6px; font-size:12px; font-family:inherit; }
+.td-btn { background:none; border:none; color:#bbb; cursor:pointer; font-size:14px; padding:0 4px; line-height:1; font-family:inherit; }
+.td-btn:hover { color:#1a1a1a; } .td-btn.del:hover { color:#CC0000; }
+.td-empty { text-align:center; color:#bbb; font-size:12px; padding:16px 0; }
+.td-sec { margin:16px 0 6px; font-size:11px; font-weight:700; color:#888; border-top:1px solid #e8e8e8; padding-top:12px; }
+.td-grp { margin-bottom:8px; }
+.td-grp-h { font-size:11px; font-weight:700; color:#333; cursor:pointer; padding:3px 4px; border-radius:4px; display:inline-block; }
+.td-grp-h:hover { background:#f0f0f0; } .td-grp-h.cur { background:#1a1a1a; color:white; }
+.td-grp-h .td-late { color:#CC0000; font-weight:700; margin-left:4px; } .td-grp-h.cur .td-late { color:#FFB3B3; }
+.td-grp .td-item { padding:4px 4px 4px 10px; font-size:11px; }
 .gantt-bar.search-hit { outline: 2.5px solid #1a1a1a; outline-offset: 1px; z-index: 15 !important; filter: brightness(1.1); }
 .gantt-bar.search-current { outline: 3px solid #FF2D2D; outline-offset: 1px; z-index: 20 !important; filter: brightness(1.15); }
 .gantt-bar.search-dim { opacity: 0.2 !important; }
@@ -136,6 +177,7 @@ body { font-family: 'NanumSquareNeo', 'Apple SD Gothic Neo', 'Malgun Gothic', Ar
       <button id="btnMonth" class="view-toggle" onclick="setView('month')">월간</button>
     </div>
     <button class="btn-add-new" onclick="openModal()">+ 일정 추가</button>
+    <button class="btn-outline" onclick="openTodo()" title="날짜별 할 일 (배지: 오늘까지 밀린 미완료 건수)">✅ 할 일<span id="todoBadge" class="td-badge"></span></button>
     <div style="display:flex;align-items:center;gap:4px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.3);border-radius:16px;padding:2px 6px;">
       <button class="zoom-btn" onclick="zoomOut()" title="축소">−</button>
       <span id="zoomLevel" style="font-size:10px;color:white;min-width:32px;text-align:center;">100%</span>
@@ -268,6 +310,28 @@ body { font-family: 'NanumSquareNeo', 'Apple SD Gothic Neo', 'Malgun Gothic', Ar
       <button class="btn-cancel" onclick="closeSubsModal()">닫기</button>
       <button class="btn-save" onclick="saveSubsAndReload()">저장 후 적용</button>
     </div>
+  </div>
+</div>
+
+<!-- 날짜별 할 일 -->
+<div class="modal-overlay" id="todoOverlay" onclick="if(event.target===this)closeTodo()">
+  <div class="modal">
+    <div class="td-nav">
+      <button onclick="todoGo(-1)" title="이전 날">◀</button>
+      <div class="td-date"><div class="td-d1" id="todoDateLabel"></div><div class="td-d2" id="todoDateSub"></div></div>
+      <button onclick="todoGo(1)" title="다음 날">▶</button>
+      <input type="date" id="todoDatePick" onchange="todoJump(this.value)" title="날짜 선택">
+      <button class="td-today" onclick="todoJump(TODAY_KEY)">오늘</button>
+    </div>
+    <div class="td-sched" id="todoSched"></div>
+    <div class="td-add">
+      <input id="todoInput" type="text" placeholder="이 날 해야 할 일 입력 후 Enter" onkeydown="if(event.key==='Enter'&&!event.isComposing)todoAdd()">
+      <button class="btn-save" onclick="todoAdd()">추가</button>
+    </div>
+    <div id="todoList"></div>
+    <div class="td-sec" id="todoAllHead"></div>
+    <div id="todoAll"></div>
+    <div class="modal-actions" style="margin-top:14px;"><button class="btn-cancel" onclick="closeTodo()">닫기</button></div>
   </div>
 </div>
 
@@ -516,8 +580,9 @@ async function restoreFromLocalStorage(){
   showToast(`완전 복구 완료! (${restored.length}건)`);
 }
 function resetData(){
-  if(!confirm('원본 데이터로 초기화할까요?\n(직접 추가/수정한 내용이 삭제됩니다)'))return;
-  fbDB.ref(FB_PATH).remove().then(()=>{
+  if(!confirm('원본 데이터로 초기화할까요?\n(직접 추가/수정한 일정이 삭제됩니다. 날짜별 할 일은 유지됩니다)'))return;
+  /* FB_PATH 전체를 지우면 할 일(todos)까지 사라지므로 일정 관련 키만 삭제 */
+  Promise.all(['items','subs','deletedDefaults','collapsedWeeks'].map(k=>fbDB.ref(FB_PATH+'/'+k).remove())).then(()=>{
     collapsedWeeks.clear();localStorage.removeItem('collapsedWeeks2026');
     Object.keys(DEFAULT_SUBS).forEach(cat=>{CAT_SUBS[cat]=[...DEFAULT_SUBS[cat]];});
     items=DEFAULT_DATA.map((p,i)=>({...p,id:i}));nextId=items.length;
@@ -569,6 +634,8 @@ async function initApp(){
   const subsVal=subsSnap.val();
   if(subsVal){Object.keys(subsVal).forEach(cat=>{if(Array.isArray(subsVal[cat]))CAT_SUBS[cat]=subsVal[cat];});}
   render();
+  /* 날짜별 할 일: 실시간 동기화 (첫 호출 때 현재 값을 바로 받아옴) */
+  fbDB.ref(FB_PATH+'/todos').on('value',snap=>{todos=normTodos(snap.val());onTodosChanged();});
   /* 실시간 동기화: 다른 기기에서 수정하면 자동 반영 */
   fbDB.ref(FB_PATH+'/items').on('value',snap=>{
     if(!snap.val())return;
@@ -652,7 +719,8 @@ function render(){
       const isNewYear=dt.getMonth()===0&&dt.getDate()===1;
       const weekBorder=isNewYear?'border-left:2px solid #1a1a1a;':isMon?'border-left:2px solid #bbb;':'';
       const hTitle=holiday?` title="${holiday}"`:'';
-      dH+=`<div class="day-cell${we?' we':''}${td?' td':''}"${hTitle} style="width:${w}px;min-width:${w}px;height:14px;line-height:14px;color:${td?'white':fc};${bg}${weekBorder}">${dt.getDate()}</div>`;
+      const dTitle=escHtml([holiday,todoTitle(dateKey)].filter(Boolean).join('\n'));
+      dH+=`<div class="day-cell${we?' we':''}${td?' td':''}${todoClass(dateKey)}" data-date="${dateKey}" onclick="openTodo('${dateKey}')"${dTitle?` title="${dTitle}"`:''} style="width:${w}px;min-width:${w}px;height:14px;line-height:14px;color:${td?'white':fc};${bg}${weekBorder}">${dt.getDate()}</div>`;
       wH+=`<div class="day-cell${we?' we':''}"${hTitle} style="width:${w}px;min-width:${w}px;height:12px;line-height:12px;color:${fc};${weekBorder}">${holiday?'🔴':DOW_KR[dow]}</div>`;
     }
   }
@@ -1017,6 +1085,53 @@ function fuzzyMatch(input,target){
   return false;
 }
 
+function escHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function sheetTag(eventName){const m=String(eventName).match(/\[(.*?)\]/);return m?m[1]:'';}
+
+/* 시트에서 행사 행 찾기 (searchSheet / bulkRestoreURLs 공용)
+   1순위: 이름 + 날짜 정확 일치 + 값(URL/ID) 있음
+   2순위: 이름 일치 + 시트 날짜 칸이 비어 있는(또는 비어 있는 칸만 남은) 행. AMD가 날짜를 아직 안 적은 경우.
+          후보가 여럿이면 [대괄호 태그]가 입력 일정명에 포함된 행 → 브랜드명이 완전히 같은 행 순으로 좁히고, 1건일 때만 채택.
+   반환: {found:{url,promoId,eventName,byName}|null, nameRows:[이름 일치 행 전체]} */
+function matchSheetRow(rows,o){
+  const colIdx=o.isLive?SHEET_COL.liveId:SHEET_COL.url;
+  const nn=normalize(o.name);
+  const nameRows=[];
+  for(let i=0;i<rows.length;i++){
+    const cells=rows[i].c;
+    if(!cells)continue;
+    const eventName=getGvizCellValue(cells[1]);
+    if(!eventName)continue;
+    const brand=extractBrandName(eventName);
+    if(!brand||!fuzzyMatch(o.name,brand))continue; /* "[라이브 담당자]"처럼 브랜드명이 빈 행은 제외 */
+    /* 날짜: formatted(.f)와 raw(.v) 둘 다 시도 */
+    const sheetStart=sheetDateToISO(getGvizCellValue(cells[9]))||sheetDateToISO(getGvizCellValue(cells[9],true));
+    const sheetEnd=sheetDateToISO(getGvizCellValue(cells[10]))||sheetDateToISO(getGvizCellValue(cells[10],true));
+    const val=o.wantUrl?getGvizCellValue(cells[colIdx]).trim():'';
+    const pid=o.wantPromo?getGvizCellValue(cells[SHEET_COL.promoId]).trim():'';
+    const exact=o.isLive
+      ?(sheetStart.slice(0,7)===o.start.slice(0,7)||sheetEnd.slice(0,7)===o.start.slice(0,7))
+      :(sheetStart===o.start&&sheetEnd===o.end);
+    /* 날짜가 비어 있고, 채워진 칸은 입력값과 충돌하지 않음 (라이브는 시작·종료 둘 다 비어 있을 때만) */
+    const blankOk=!exact&&(o.isLive
+      ?(!sheetStart&&!sheetEnd)
+      :((!sheetStart||sheetStart===o.start)&&(!sheetEnd||sheetEnd===o.end)));
+    nameRows.push({eventName,tag:sheetTag(eventName),sheetStart,sheetEnd,val,pid,exact,blankOk});
+  }
+  const hasValue=r=>!!(r.val||r.pid);
+  let hit=nameRows.find(r=>r.exact&&hasValue(r));
+  let byName=false;
+  if(!hit){
+    let cand=nameRows.filter(r=>r.blankOk&&hasValue(r));
+    const narrow=fn=>{const f=cand.filter(fn);if(f.length>=1)cand=f;};
+    narrow(r=>!o.isLive&&((r.sheetStart&&r.sheetStart===o.start)||(r.sheetEnd&&r.sheetEnd===o.end))); /* 한쪽 날짜라도 일치하는 행 우선 */
+    narrow(r=>r.tag&&nn.includes(normalize(r.tag)));
+    narrow(r=>normalize(extractBrandName(r.eventName))===nn);
+    if(cand.length===1){hit=cand[0];byName=true;}
+  }
+  return{found:hit?{url:hit.val,promoId:hit.pid,eventName:hit.eventName,byName}:null,nameRows};
+}
+
 async function searchSheet(){
   const cat=document.getElementById('f-cat').value;
   const isLive=(cat==='라이브');
@@ -1038,42 +1153,23 @@ async function searchSheet(){
     const resp=await fetchSheetData();
     if(resp.status==='error')throw new Error('시트 응답 오류');
     const rows=resp.table.rows;
-    const colIdx=isLive?SHEET_COL.liveId:SHEET_COL.url;
-
-    let found=null;let nameOnly=null;
-    for(let i=0;i<rows.length;i++){
-      const cells=rows[i].c;
-      if(!cells)continue;
-      const eventName=getGvizCellValue(cells[1]);
-      if(!eventName)continue;
-      const nameMatch=fuzzyMatch(name,extractBrandName(eventName));
-      if(!nameMatch)continue;
-      /* 날짜: formatted(.f)와 raw(.v) 둘 다 시도 */
-      const sF=sheetDateToISO(getGvizCellValue(cells[9]));
-      const sR=sheetDateToISO(getGvizCellValue(cells[9],true));
-      const eF=sheetDateToISO(getGvizCellValue(cells[10]));
-      const eR=sheetDateToISO(getGvizCellValue(cells[10],true));
-      const sheetStart=sF||sR;
-      const sheetEnd=eF||eR;
-      const val=getGvizCellValue(cells[colIdx]).trim();
-      const pid=wantPromo?getGvizCellValue(cells[SHEET_COL.promoId]).trim():'';
-      if(!nameOnly)nameOnly={eventName,sheetStart,sheetEnd,hasVal:!!val,hasPid:!!pid};
-      const dateMatch=isLive
-        ?(sheetStart.slice(0,7)===startDate.slice(0,7)||sheetEnd.slice(0,7)===startDate.slice(0,7))
-        :(sheetStart===startDate&&sheetEnd===endDate);
-      if(dateMatch&&(val||pid)){
-        found={url:val,promoId:pid,eventName};break;
-      }
-    }
+    const {found,nameRows}=matchSheetRow(rows,{name,start:startDate,end:endDate,isLive,wantUrl:true,wantPromo});
 
     if(found){
       if(found.url)document.getElementById('f-url').value=found.url;
       if(wantPromo&&found.promoId)document.getElementById('f-promoId').value=found.promoId;
       const got=[found.url?fieldLabel:'',(wantPromo&&found.promoId)?'프로모션ID':''].filter(Boolean).join(' · ');
       const miss=[found.url?'':fieldLabel,(wantPromo&&!found.promoId)?'프로모션ID':''].filter(Boolean).join(' · ');
-      statusEl.textContent=`✅ "${found.eventName}" ${got} 매칭 성공!`+(miss?` (시트에 ${miss} 없음)`:'');statusEl.style.color='#7FB5B0';
-    }else if(nameOnly){
-      statusEl.innerHTML=`❌ 이름 매칭됨: "${nameOnly.eventName}"<br>시트 날짜: ${nameOnly.sheetStart||'?'} ~ ${nameOnly.sheetEnd||'?'} / 입력 날짜: ${startDate} ~ ${endDate} / ${fieldLabel}: ${nameOnly.hasVal?'있음':'없음'}${wantPromo?' / 프로모션ID: '+(nameOnly.hasPid?'있음':'없음'):''}`;statusEl.style.color='#D4929A';
+      if(found.byName){
+        statusEl.textContent=`⚠️ "${found.eventName}" ${got} 불러옴 (시트에 행사 날짜가 비어 있어 이름으로 매칭 — 맞는 행사인지 확인해주세요)`+(miss?` / 시트에 ${miss} 없음`:'');statusEl.style.color='#C9A87C';
+      }else{
+        statusEl.textContent=`✅ "${found.eventName}" ${got} 매칭 성공!`+(miss?` (시트에 ${miss} 없음)`:'');statusEl.style.color='#7FB5B0';
+      }
+    }else if(nameRows.length){
+      /* 이름이 일치한 모든 행을 보여줌 (최대 5건) */
+      const lines=nameRows.slice(0,5).map(r=>`· "${escHtml(r.eventName)}" 시트 날짜 ${r.sheetStart||'?'} ~ ${r.sheetEnd||'?'} / ${fieldLabel}: ${r.val?'있음':'없음'}${wantPromo?' / 프로모션ID: '+(r.pid?'있음':'없음'):''}`);
+      if(nameRows.length>5)lines.push(`… 외 ${nameRows.length-5}건`);
+      statusEl.innerHTML=`❌ 이름은 매칭됐지만 날짜·값이 맞는 행이 없습니다 (입력 날짜: ${startDate} ~ ${endDate})<br>${lines.join('<br>')}`;statusEl.style.color='#D4929A';
     }else{
       statusEl.textContent=`❌ "${name}" 이름이 포함된 행사를 찾을 수 없습니다.`;statusEl.style.color='#D4929A';
     }
@@ -1092,40 +1188,23 @@ async function bulkRestoreURLs(){
     const resp=await fetchSheetData();
     if(resp.status==='error')throw new Error('시트 응답 오류');
     const rows=resp.table.rows;
-    let updated=0;
+    let updated=0,byNameCnt=0;
     const newItems=items.map(p=>{
       const isSolo=(p.cat==='컨사인먼트'&&p.sub==='브랜드 단독');
       const needUrl=!p.url,needPromo=isSolo&&!p.promoId;
       if(!needUrl&&!needPromo)return p; // 이미 채워져 있으면 유지
-      let found=null;
-      for(let i=0;i<rows.length;i++){
-        const cells=rows[i].c;
-        if(!cells)continue;
-        const eventName=getGvizCellValue(cells[1]);
-        if(!eventName)continue;
-        if(!fuzzyMatch(p.name,extractBrandName(eventName)))continue;
-        const colIdx=(p.cat==='라이브')?SHEET_COL.liveId:SHEET_COL.url; // O열=리얼URL, Q열=라이브ID
-        const val=needUrl?getGvizCellValue(cells[colIdx]).trim():'';
-        const pid=needPromo?getGvizCellValue(cells[SHEET_COL.promoId]).trim():'';
-        if(!val&&!pid)continue;
-        const sF=sheetDateToISO(getGvizCellValue(cells[9]));
-        const sR=sheetDateToISO(getGvizCellValue(cells[9],true));
-        const eF=sheetDateToISO(getGvizCellValue(cells[10]));
-        const eR=sheetDateToISO(getGvizCellValue(cells[10],true));
-        const sheetStart=sF||sR;
-        const sheetEnd=eF||eR;
-        const dateMatch=(p.cat==='라이브')
-          ?(sheetStart.slice(0,7)===p.start.slice(0,7)||sheetEnd.slice(0,7)===p.start.slice(0,7))
-          :(sheetStart===p.start&&sheetEnd===p.end);
-        if(dateMatch){found={val,pid};break;}
+      // O열=리얼URL, Q열=라이브ID (matchSheetRow 내부에서 선택)
+      const {found}=matchSheetRow(rows,{name:p.name,start:p.start,end:p.end,isLive:(p.cat==='라이브'),wantUrl:needUrl,wantPromo:needPromo});
+      if(found){
+        updated++;if(found.byName)byNameCnt++;
+        return{...p,...(found.url?{url:found.url}:{}),...(found.promoId?{promoId:found.promoId}:{})};
       }
-      if(found){updated++;return{...p,...(found.val?{url:found.val}:{}),...(found.pid?{promoId:found.pid}:{})};}
       return p;
     });
     items=newItems;
     await fbDB.ref(FB_PATH+'/items').set(items);
     render();
-    showToast(`✅ URL/프로모션ID 복원 완료! ${updated}건 업데이트`);
+    showToast(`✅ URL/프로모션ID 복원 완료! ${updated}건 업데이트`+(byNameCnt?` (시트 날짜 미기재 ${byNameCnt}건은 이름으로 매칭 — 확인 필요)`:''));
   }catch(e){
     showToast('❌ 시트 연결 실패: '+e.message);
   }finally{
@@ -1133,7 +1212,7 @@ async function bulkRestoreURLs(){
   }
 }
 
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();closeTodo();}});
 /* === 중분류 관리 (전체 대분류) === */
 let editingCat='프로모션';
 function openSubsModal(cat){
@@ -1277,7 +1356,11 @@ function renderMonth(){
     const dateCls='mv-date'+(we?' we':'')+(hol?' hol':'');
     html+=`<div class="${cls}" onclick="if(!event.target.closest('.mv-item'))openModal(null,null,null,'${dateStr}')">`;
     const holLabel=hol?`<span style="font-size:9px;color:#CC0000;font-weight:500;margin-left:3px;">${hol}</span>`:'';
-    html+=`<div class="${dateCls}">${day}${holLabel}</div>`;
+    const tsx=todoStat(dateStr);
+    const todoChip=tsx.total
+      ?`<span class="td-chip${tsx.done===tsx.total?' all':''}" onclick="event.stopPropagation();openTodo('${dateStr}')" title="${escHtml(todoTitle(dateStr))}">☑ ${tsx.done}/${tsx.total}</span>`
+      :`<span class="td-chip add" onclick="event.stopPropagation();openTodo('${dateStr}')" title="할 일 추가">☑+</span>`;
+    html+=`<div class="${dateCls}">${day}${holLabel}${todoChip}</div>`;
     /* 해당 날짜 일정 */
     const dayItems=items.filter(p=>dateStr>=p.start&&dateStr<=p.end);
     const maxShow=numWeeks>5?3:4;
@@ -1306,6 +1389,138 @@ function mvToggleMore(uid,cnt){
 function mvPrev(){mvMonth--;if(mvMonth<0){mvMonth=11;mvYear--;}renderMonth();}
 function mvNext(){mvMonth++;if(mvMonth>11){mvMonth=0;mvYear++;}renderMonth();}
 function mvToday(){mvYear=today.getFullYear();mvMonth=today.getMonth();renderMonth();}
+
+/* === 날짜별 할 일 ===
+   저장: Firebase FB_PATH+'/todos'  →  { 'YYYY-MM-DD': [ {id,text,done}, ... ] }
+   표시: 월간 셀 칩(☑ 완료/전체), 타임라인 날짜 헤더 점, 헤더 버튼 배지, 날짜별 할 일 창 */
+let todos={};
+let todoDate='';
+const pad2=n=>String(n).padStart(2,'0');
+function fmtDateKey(d){return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;}
+const TODAY_KEY=fmtDateKey(today);
+function shiftDateKey(key,n){const d=new Date(key+'T00:00:00');d.setDate(d.getDate()+n);return fmtDateKey(d);}
+function newTodoId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+/* Firebase 값 → 정규화 (빈 날짜 제거, id 보정) */
+function normTodos(v){
+  const o={};
+  if(v&&typeof v==='object')Object.keys(v).forEach(k=>{
+    const raw=Array.isArray(v[k])?v[k]:Object.values(v[k]||{});
+    const arr=raw.filter(t=>t&&t.text).map(t=>({id:String(t.id||newTodoId()),text:String(t.text),done:!!t.done}));
+    if(arr.length)o[k]=arr;
+  });
+  return o;
+}
+function todoStat(key){const a=todos[key]||[];return{total:a.length,done:a.filter(t=>t.done).length};}
+function todoTitle(key){const a=todos[key];return a&&a.length?a.map(t=>(t.done?'☑ ':'☐ ')+t.text).join('\n'):'';}
+function todoClass(key){const s=todoStat(key);return s.total?(s.done===s.total?' todo-done':' todo-pend'):'';}
+/* 타임라인 날짜 헤더의 점/툴팁만 갱신 (전체 render 없이) */
+function refreshTodoMarks(){
+  document.querySelectorAll('.daynum-row .day-cell[data-date]').forEach(el=>{
+    const k=el.dataset.date,s=todoStat(k);
+    el.classList.toggle('todo-pend',s.total>0&&s.done<s.total);
+    el.classList.toggle('todo-done',s.total>0&&s.done===s.total);
+    el.title=[HOLIDAYS[k]||'',todoTitle(k)].filter(Boolean).join('\n');
+  });
+}
+function updateTodoBadge(){
+  let n=0;
+  Object.keys(todos).forEach(k=>{if(k<=TODAY_KEY)todos[k].forEach(t=>{if(!t.done)n++;});});
+  const el=document.getElementById('todoBadge');
+  if(el)el.textContent=n?String(n):'';
+}
+function onTodosChanged(){
+  refreshTodoMarks();
+  updateTodoBadge();
+  if(currentView==='month')renderMonth();
+  if(document.getElementById('todoOverlay').classList.contains('open'))renderTodo();
+}
+/* 여러 날짜를 한 번에 저장 (빈 배열이면 해당 날짜 삭제). update()라 날짜 간 이동도 한 번에 반영됨 */
+function saveTodoDates(map){
+  const upd={};
+  Object.keys(map).forEach(k=>{
+    const a=map[k];
+    if(a.length){todos[k]=a;upd[k]=a;}else{delete todos[k];upd[k]=null;}
+  });
+  fbDB.ref(FB_PATH+'/todos').update(upd).catch(e=>{console.error(e);showToast('할 일 저장 실패 — 연결을 확인하세요');});
+  onTodosChanged();
+}
+function openTodo(key){
+  todoDate=key||todoDate||TODAY_KEY;
+  document.getElementById('todoOverlay').classList.add('open');
+  renderTodo();
+  setTimeout(()=>document.getElementById('todoInput').focus(),50);
+}
+function closeTodo(){document.getElementById('todoOverlay').classList.remove('open');}
+function todoJump(key){if(!key)return;todoDate=key;renderTodo();document.getElementById('todoInput').focus();}
+function todoGo(n){todoJump(shiftDateKey(todoDate,n));}
+function todoAdd(){
+  const inp=document.getElementById('todoInput');
+  const text=inp.value.trim();
+  if(!text)return;
+  inp.value='';
+  saveTodoDates({[todoDate]:[...(todos[todoDate]||[]),{id:newTodoId(),text,done:false}]});
+  inp.focus();
+}
+function todoToggle(key,id){saveTodoDates({[key]:(todos[key]||[]).map(t=>t.id===id?{...t,done:!t.done}:t)});}
+function todoDel(key,id){saveTodoDates({[key]:(todos[key]||[]).filter(t=>t.id!==id)});}
+function todoPostpone(key,id){
+  const t=(todos[key]||[]).find(x=>x.id===id);
+  if(!t)return;
+  const nk=shiftDateKey(key,1);
+  saveTodoDates({[key]:(todos[key]||[]).filter(x=>x.id!==id),[nk]:[...(todos[nk]||[]),t]});
+  showToast(`${nk.slice(5).replace('-','/')}로 미뤘어요`);
+}
+function todoEdit(span,key,id){
+  const t=(todos[key]||[]).find(x=>x.id===id);
+  if(!t||!span||span.tagName!=='SPAN')return;
+  const inp=document.createElement('input');
+  inp.type='text';inp.value=t.text;inp.className='td-edit';
+  let finished=false;
+  const commit=ok=>{
+    if(finished)return;finished=true;
+    const v=inp.value.trim();
+    if(ok&&v&&v!==t.text)saveTodoDates({[key]:(todos[key]||[]).map(x=>x.id===id?{...x,text:v}:x)});
+    else renderTodo();
+  };
+  inp.onkeydown=e=>{
+    if(e.isComposing)return; /* 한글 입력 중 Enter(조합 확정) 무시 */
+    if(e.key==='Enter')commit(true);
+    else if(e.key==='Escape'){e.stopPropagation();commit(false);}
+  };
+  inp.onblur=()=>commit(true);
+  span.replaceWith(inp);inp.focus();inp.select();
+}
+function todoRowHtml(key,t){
+  return `<div class="td-item${t.done?' done':''}"><input type="checkbox" ${t.done?'checked':''} onchange="todoToggle('${key}','${t.id}')"><span class="td-text" onclick="todoEdit(this,'${key}','${t.id}')" title="클릭해서 수정">${escHtml(t.text)}</span><button class="td-btn" title="다음 날로 미루기" onclick="todoPostpone('${key}','${t.id}')">→</button><button class="td-btn del" title="삭제" onclick="todoDel('${key}','${t.id}')">×</button></div>`;
+}
+function renderTodo(){
+  const key=todoDate;
+  const d=new Date(key+'T00:00:00');
+  const diff=daysBetween(today,d);
+  const rel=diff===0?'오늘':diff===1?'내일':diff===-1?'어제':diff>0?`D-${diff}`:`${-diff}일 지남`;
+  document.getElementById('todoDateLabel').textContent=`${d.getFullYear()}.${pad2(d.getMonth()+1)}.${pad2(d.getDate())} (${DOW_KR[d.getDay()]})`;
+  document.getElementById('todoDateSub').textContent=[rel,HOLIDAYS[key]||''].filter(Boolean).join(' · ');
+  document.getElementById('todoDatePick').value=key;
+  /* 이 날 일정 (참고용) */
+  buildNameColorMap();
+  const sch=items.filter(p=>key>=p.start&&key<=p.end);
+  const schEl=document.getElementById('todoSched');
+  schEl.innerHTML=sch.length
+    ?`<span>📅 일정 ${sch.length}건</span>`+sch.slice(0,6).map(p=>`<span class="td-sch" style="background:${nameColorMap[p.name]||CAT_COLORS[p.cat]||'#888'};" title="${escHtml(p.cat+' > '+p.sub)}">${escHtml(p.name)}</span>`).join('')+(sch.length>6?`<span>외 ${sch.length-6}건</span>`:'')
+    :'';
+  /* 이 날 할 일 */
+  const arr=todos[key]||[];
+  document.getElementById('todoList').innerHTML=arr.length?arr.map(t=>todoRowHtml(key,t)).join(''):'<div class="td-empty">이 날 등록된 할 일이 없어요</div>';
+  /* 전체 미완료 (날짜별) */
+  const keys=Object.keys(todos).sort().filter(k=>todos[k].some(t=>!t.done));
+  const cnt=keys.reduce((s,k)=>s+todos[k].filter(t=>!t.done).length,0);
+  document.getElementById('todoAllHead').textContent=`📋 전체 미완료 ${cnt}건 (날짜를 누르면 이동)`;
+  document.getElementById('todoAll').innerHTML=keys.length?keys.map(k=>{
+    const dd=new Date(k+'T00:00:00');
+    const late=k<TODAY_KEY?'<span class="td-late">지남</span>':(k===TODAY_KEY?'<span class="td-late" style="color:#C2410C;">오늘</span>':'');
+    return `<div class="td-grp"><span class="td-grp-h${k===key?' cur':''}" onclick="todoJump('${k}')">${dd.getMonth()+1}/${dd.getDate()} (${DOW_KR[dd.getDay()]})${late}</span>${todos[k].filter(t=>!t.done).map(t=>todoRowHtml(k,t)).join('')}</div>`;
+  }).join(''):'<div class="td-empty">미완료 할 일이 없어요 🎉</div>';
+}
 
 initApp().catch(e=>{console.error(e);showToast('Firebase 연결 실패 — 설정을 확인하세요');});
 </script>
