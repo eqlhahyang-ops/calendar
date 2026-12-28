@@ -159,6 +159,42 @@ body { font-family: 'NanumSquareNeo', 'Apple SD Gothic Neo', 'Malgun Gothic', Ar
 .td-grp-h:hover { background:#f0f0f0; } .td-grp-h.cur { background:#1a1a1a; color:white; }
 .td-grp-h .td-late { color:#CC0000; font-weight:700; margin-left:4px; } .td-grp-h.cur .td-late { color:#FFB3B3; }
 .td-grp .td-item { padding:4px 4px 4px 10px; font-size:11px; }
+/* === 오늘 할 일 배너 === */
+.today-strip { display:flex; flex-wrap:wrap; align-items:stretch; background:#FFF4EC; border-bottom:3px solid #FF6B35; box-shadow:0 3px 10px rgba(255,107,53,0.22); position:relative; z-index:60; }
+.ts-head { flex:0 0 auto; display:flex; align-items:center; gap:10px; background:#FF6B35; color:white; padding:8px 16px; }
+.ts-head .ts-ico { font-size:22px; line-height:1; }
+.ts-head .ts-t { font-size:16px; font-weight:800; line-height:1.15; white-space:nowrap; }
+.ts-head .ts-d { font-size:11px; font-weight:600; opacity:0.92; white-space:nowrap; }
+.ts-prog { background:rgba(255,255,255,0.28); border-radius:12px; padding:3px 11px; font-size:13px; font-weight:800; white-space:nowrap; }
+.ts-prog:empty { display:none; }
+.ts-sum { display:none; font-size:12px; font-weight:700; white-space:nowrap; }
+.ts-body { flex:1 1 320px; min-width:0; display:flex; flex-wrap:wrap; gap:7px; align-items:center; padding:8px 14px; max-height:100px; overflow-y:auto; }
+.ts-pill { display:inline-flex; align-items:center; gap:7px; background:white; border:2px solid #FFB08A; border-radius:18px; padding:4px 8px 4px 11px; font-size:13px; font-weight:700; color:#1a1a1a; max-width:360px; box-shadow:0 1px 3px rgba(255,107,53,0.15); }
+.ts-pill input[type=checkbox] { width:16px; height:16px; cursor:pointer; flex-shrink:0; accent-color:#FF6B35; }
+.ts-pill .ts-text { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:290px; cursor:text; }
+.ts-pill .td-edit { width:200px; border:1.5px solid #FF6B35; border-radius:6px; padding:2px 6px; font-size:13px; font-family:inherit; }
+.ts-pill .td-btn { opacity:0.45; font-size:13px; }
+.ts-pill:hover .td-btn { opacity:1; }
+.ts-pill.done { background:transparent; border-color:#E8D5C8; box-shadow:none; }
+.ts-pill.done .ts-text { color:#aaa; text-decoration:line-through; font-weight:600; }
+.ts-pill.late { background:#FFECEC; border-color:#F2A0A0; }
+.ts-pill .ts-ld { color:#CC0000; font-size:11px; font-weight:800; flex-shrink:0; }
+.ts-pill .td-btn.to-today { font-size:11px; font-weight:700; color:#C2410C; opacity:0.8; }
+.ts-late-label { font-size:12px; font-weight:800; color:#CC0000; margin-left:6px; white-space:nowrap; }
+.ts-empty { font-size:13px; font-weight:700; color:#C2410C; }
+.ts-add { flex:0 0 auto; display:flex; align-items:center; gap:6px; padding:8px 8px 8px 4px; }
+.ts-add input { width:230px; border:2px solid #FF6B35; border-radius:18px; padding:7px 13px; font-size:13px; font-family:inherit; background:white; }
+.ts-add input:focus { outline:none; box-shadow:0 0 0 3px rgba(255,107,53,0.25); }
+.ts-add .ts-addbtn { background:#FF6B35; color:white; border:none; border-radius:18px; padding:7px 16px; font-size:13px; font-weight:800; cursor:pointer; font-family:inherit; }
+.ts-add .ts-addbtn:hover { background:#E85A25; }
+.ts-ctl { flex:0 0 auto; display:flex; align-items:center; gap:4px; padding:0 12px 0 2px; }
+.ts-ctl button { background:none; border:1.5px solid #FFB08A; color:#C2410C; border-radius:14px; padding:4px 10px; font-size:11px; font-weight:700; cursor:pointer; font-family:inherit; }
+.ts-ctl button:hover { background:#FF6B35; border-color:#FF6B35; color:white; }
+.today-strip.alldone { background:#EEF7F5; border-bottom-color:#3E7F78; box-shadow:0 3px 10px rgba(62,127,120,0.2); }
+.today-strip.alldone .ts-head { background:#3E7F78; }
+.today-strip.collapsed .ts-body, .today-strip.collapsed .ts-add { display:none; }
+.today-strip.collapsed .ts-sum { display:inline; }
+.today-strip.collapsed .ts-ctl { margin-left:auto; }
 .gantt-bar.search-hit { outline: 2.5px solid #1a1a1a; outline-offset: 1px; z-index: 15 !important; filter: brightness(1.1); }
 .gantt-bar.search-current { outline: 3px solid #FF2D2D; outline-offset: 1px; z-index: 20 !important; filter: brightness(1.15); }
 .gantt-bar.search-dim { opacity: 0.2 !important; }
@@ -212,8 +248,25 @@ body { font-family: 'NanumSquareNeo', 'Apple SD Gothic Neo', 'Malgun Gothic', Ar
   </div>
 </div>
 
-<div id="mainArea" class="timeline-outer" style="height:calc(100vh - 152px);"></div>
-<div id="monthArea" class="month-view" style="height:calc(100vh - 52px);display:none;"></div>
+<div id="todayStrip" class="today-strip">
+  <div class="ts-head">
+    <span class="ts-ico">📌</span>
+    <div><div class="ts-t">오늘 할 일</div><div class="ts-d" id="tsDate"></div></div>
+    <span class="ts-prog" id="tsProg"></span>
+    <span class="ts-sum" id="tsSum"></span>
+  </div>
+  <div class="ts-body" id="tsBody"></div>
+  <div class="ts-add">
+    <input id="tsInput" type="text" placeholder="오늘 할 일 입력 후 Enter" onkeydown="if(event.key==='Enter'&&!event.isComposing)tsAdd()">
+    <button class="ts-addbtn" onclick="tsAdd()">+ 추가</button>
+  </div>
+  <div class="ts-ctl">
+    <button onclick="openTodo(TODAY_KEY)" title="날짜별 할 일 창 열기 (다른 날 보기·미루기)">전체 보기</button>
+    <button id="tsToggle" onclick="toggleTodayStrip()" title="접기/펴기">▲</button>
+  </div>
+</div>
+<div id="mainArea" class="timeline-outer" style="height:calc(100vh - 152px - var(--td-h,0px));"></div>
+<div id="monthArea" class="month-view" style="height:calc(100vh - 52px - var(--td-h,0px));display:none;"></div>
 
 <div class="legend">
   <span class="legend-title">대분류</span>
@@ -1445,6 +1498,7 @@ function updateTodoBadge(){
 function onTodosChanged(){
   refreshTodoMarks();
   updateTodoBadge();
+  renderTodayStrip();
   if(currentView==='month')renderMonth();
   if(document.getElementById('todoOverlay').classList.contains('open'))renderTodo();
 }
@@ -1494,7 +1548,7 @@ function todoEdit(span,key,id){
     if(finished)return;finished=true;
     const v=inp.value.trim();
     if(ok&&v&&v!==t.text)saveTodoDates({[key]:(todos[key]||[]).map(x=>x.id===id?{...x,text:v}:x)});
-    else renderTodo();
+    else{renderTodo();renderTodayStrip();}
   };
   inp.onkeydown=e=>{
     if(e.isComposing)return; /* 한글 입력 중 Enter(조합 확정) 무시 */
@@ -1535,6 +1589,78 @@ function renderTodo(){
     return `<div class="td-grp"><span class="td-grp-h${k===key?' cur':''}" onclick="todoJump('${k}')">${dd.getMonth()+1}/${dd.getDate()} (${DOW_KR[dd.getDay()]})${late}</span>${todos[k].filter(t=>!t.done).map(t=>todoRowHtml(k,t)).join('')}</div>`;
   }).join(''):'<div class="td-empty">미완료 할 일이 없어요 🎉</div>';
 }
+
+/* === 오늘 할 일 배너 ===
+   헤더 아래에 항상 표시: 오늘 할 일 + 지난 미완료(밀린 일) 체크/수정/삭제/추가를 바로 처리. 접기 상태는 이 브라우저에 저장 */
+function todoToToday(key,id){
+  const t=(todos[key]||[]).find(x=>x.id===id);
+  if(!t)return;
+  saveTodoDates({[key]:(todos[key]||[]).filter(x=>x.id!==id),[TODAY_KEY]:[...(todos[TODAY_KEY]||[]),t]});
+  showToast('오늘 할 일로 가져왔어요');
+}
+function tsAdd(){
+  const inp=document.getElementById('tsInput');
+  const text=inp.value.trim();
+  if(!text)return;
+  inp.value='';
+  saveTodoDates({[TODAY_KEY]:[...(todos[TODAY_KEY]||[]),{id:newTodoId(),text,done:false}]});
+  inp.focus();
+}
+function tsPillHtml(key,t,late){
+  const ld=late?`<span class="ts-ld">${+key.slice(5,7)}/${+key.slice(8)}</span>`:'';
+  const mv=late
+    ?`<button class="td-btn to-today" title="오늘 할 일로 가져오기" onclick="todoToToday('${key}','${t.id}')">오늘로</button>`
+    :`<button class="td-btn" title="내일로 미루기" onclick="todoPostpone('${key}','${t.id}')">→</button>`;
+  return `<div class="ts-pill${t.done?' done':''}${late?' late':''}"><input type="checkbox" ${t.done?'checked':''} onchange="todoToggle('${key}','${t.id}')">${ld}<span class="ts-text" onclick="todoEdit(this,'${key}','${t.id}')" title="${escHtml(t.text)} (클릭해서 수정)">${escHtml(t.text)}</span>${mv}<button class="td-btn del" title="삭제" onclick="todoDel('${key}','${t.id}')">×</button></div>`;
+}
+function renderTodayStrip(){
+  const el=document.getElementById('todayStrip');
+  if(!el)return;
+  const arr=todos[TODAY_KEY]||[];
+  const done=arr.filter(t=>t.done).length;
+  const late=Object.keys(todos).filter(k=>k<TODAY_KEY).sort().map(k=>({k,list:todos[k].filter(t=>!t.done)})).filter(g=>g.list.length);
+  const lateCnt=late.reduce((s,g)=>s+g.list.length,0);
+  const pend=arr.length-done;
+  el.classList.toggle('alldone',arr.length>0&&pend===0&&lateCnt===0);
+  document.getElementById('tsDate').textContent=`${today.getMonth()+1}/${today.getDate()} (${DOW_KR[today.getDay()]})${HOLIDAYS[TODAY_KEY]?' · '+HOLIDAYS[TODAY_KEY]:''}`;
+  document.getElementById('tsProg').textContent=arr.length?`${done}/${arr.length}`:'';
+  document.getElementById('tsSum').textContent=(pend+lateCnt)?`남은 일 ${pend}건${lateCnt?' · 밀린 일 '+lateCnt+'건':''}`:(arr.length?'🎉 모두 완료!':'등록된 할 일 없음');
+  let h='';
+  if(arr.length)h+=arr.map(t=>tsPillHtml(TODAY_KEY,t,false)).join('');
+  else if(!lateCnt)h+='<span class="ts-empty">오늘 할 일이 아직 없어요 — 오른쪽 칸에 입력하면 바로 추가돼요 ➜</span>';
+  else h+='<span class="ts-empty">오늘 등록된 할 일은 없어요</span>';
+  if(arr.length&&pend===0&&!lateCnt)h+='<span class="ts-empty" style="color:#3E7F78;">🎉 오늘 할 일 모두 완료!</span>';
+  if(lateCnt){
+    h+=`<span class="ts-late-label">⚠ 밀린 일 ${lateCnt}건</span>`;
+    late.forEach(g=>{h+=g.list.map(t=>tsPillHtml(g.k,t,true)).join('');});
+  }
+  document.getElementById('tsBody').innerHTML=h;
+}
+function syncStripH(){
+  const el=document.getElementById('todayStrip');
+  if(el)document.documentElement.style.setProperty('--td-h',el.offsetHeight+'px');
+}
+function toggleTodayStrip(){
+  const el=document.getElementById('todayStrip');
+  const c=el.classList.toggle('collapsed');
+  document.getElementById('tsToggle').textContent=c?'▼':'▲';
+  try{localStorage.setItem('todayStripCollapsed',c?'1':'0');}catch(e){}
+}
+(function initTodayStrip(){
+  const el=document.getElementById('todayStrip');
+  let c=false;try{c=localStorage.getItem('todayStripCollapsed')==='1';}catch(e){}
+  if(c){el.classList.add('collapsed');document.getElementById('tsToggle').textContent='▼';}
+  renderTodayStrip();
+  syncStripH();
+  if(window.ResizeObserver)new ResizeObserver(syncStripH).observe(el);
+  window.addEventListener('resize',syncStripH);
+  /* 탭을 켜둔 채 날짜가 바뀌면 '오늘'이 어제로 남지 않도록 새로고침 (열린 창/입력 중이면 건너뜀) */
+  document.addEventListener('visibilitychange',()=>{
+    if(document.visibilityState!=='visible'||fmtDateKey(new Date())===TODAY_KEY)return;
+    if(document.querySelector('.modal-overlay.open')||document.activeElement&&document.activeElement.tagName==='INPUT'&&document.activeElement.value)return;
+    location.reload();
+  });
+})();
 
 initApp().catch(e=>{console.error(e);showToast('Firebase 연결 실패 — 설정을 확인하세요');});
 </script>
