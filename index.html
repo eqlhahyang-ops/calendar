@@ -122,14 +122,14 @@ body { font-family: 'NanumSquareNeo', 'Apple SD Gothic Neo', 'Malgun Gothic', Ar
 .daynum-row .day-cell { cursor:pointer; position:relative; }
 .daynum-row .day-cell:hover { box-shadow:inset 0 0 0 1px #1a1a1a; }
 .daynum-row .day-cell.todo-pend::after, .daynum-row .day-cell.todo-done::after { content:''; position:absolute; top:1px; right:1px; width:5px; height:5px; border-radius:50%; }
-.daynum-row .day-cell.todo-pend::after { background:#FF6B35; }
-.daynum-row .day-cell.todo-done::after { background:#7FB5B0; }
-.td-chip { float:right; font-size:10px; font-weight:700; line-height:1; padding:2px 6px; border-radius:9px; background:#FFE9DF; color:#C2410C; cursor:pointer; }
-.td-chip.all { background:#E3F1EF; color:#3E7F78; }
+.daynum-row .day-cell.todo-pend::after { background:#03C75A; }
+.daynum-row .day-cell.todo-done::after { background:#B5B5B5; }
+.td-chip { float:right; font-size:10px; font-weight:700; line-height:1; padding:2px 6px; border-radius:9px; background:#DDF7E8; color:#027A3A; cursor:pointer; }
+.td-chip.all { background:#EEEEEE; color:#888; }
 .td-chip.add { background:#f0f0f0; color:#888; opacity:0; transition:opacity 0.1s; }
 .mv-cell:hover .td-chip.add { opacity:1; }
 .td-chip:hover { filter:brightness(0.95); }
-.td-badge { display:inline-block; background:#FF6B35; color:white; border-radius:8px; padding:0 6px; font-size:10px; font-weight:700; margin-left:3px; line-height:15px; }
+.td-badge { display:inline-block; background:#03C75A; color:white; border-radius:8px; padding:0 6px; font-size:10px; font-weight:700; margin-left:3px; line-height:15px; }
 .td-badge:empty { display:none; }
 .td-nav { display:flex; align-items:center; gap:6px; margin-bottom:12px; }
 .td-nav button { background:#1a1a1a; color:white; border:none; border-radius:8px; padding:6px 11px; font-size:12px; cursor:pointer; font-family:inherit; font-weight:600; }
@@ -160,38 +160,38 @@ body { font-family: 'NanumSquareNeo', 'Apple SD Gothic Neo', 'Malgun Gothic', Ar
 .td-grp-h .td-late { color:#CC0000; font-weight:700; margin-left:4px; } .td-grp-h.cur .td-late { color:#FFB3B3; }
 .td-grp .td-item { padding:4px 4px 4px 10px; font-size:11px; }
 /* === 오늘 할 일 배너 === */
-.today-strip { display:flex; flex-wrap:wrap; align-items:stretch; background:#FFF4EC; border-bottom:3px solid #FF6B35; box-shadow:0 3px 10px rgba(255,107,53,0.22); position:relative; z-index:60; }
-.ts-head { flex:0 0 auto; display:flex; align-items:center; gap:10px; background:#FF6B35; color:white; padding:8px 16px; }
+.today-strip { display:flex; flex-wrap:wrap; align-items:stretch; background:#EAF9F0; border-bottom:3px solid #03C75A; box-shadow:0 3px 10px rgba(3,199,90,0.22); position:relative; z-index:60; }
+.ts-head { flex:0 0 auto; display:flex; align-items:center; gap:10px; background:#03C75A; color:white; padding:8px 16px; }
 .ts-head .ts-ico { font-size:22px; line-height:1; }
 .ts-head .ts-t { font-size:16px; font-weight:800; line-height:1.15; white-space:nowrap; }
 .ts-head .ts-d { font-size:11px; font-weight:600; opacity:0.92; white-space:nowrap; }
 .ts-prog { background:rgba(255,255,255,0.28); border-radius:12px; padding:3px 11px; font-size:13px; font-weight:800; white-space:nowrap; }
 .ts-prog:empty { display:none; }
 .ts-sum { display:none; font-size:12px; font-weight:700; white-space:nowrap; }
-.ts-body { flex:1 1 320px; min-width:0; display:flex; flex-wrap:wrap; gap:7px; align-items:center; padding:8px 14px; max-height:100px; overflow-y:auto; }
-.ts-pill { display:inline-flex; align-items:center; gap:7px; background:white; border:2px solid #FFB08A; border-radius:18px; padding:4px 8px 4px 11px; font-size:13px; font-weight:700; color:#1a1a1a; max-width:360px; box-shadow:0 1px 3px rgba(255,107,53,0.15); }
-.ts-pill input[type=checkbox] { width:16px; height:16px; cursor:pointer; flex-shrink:0; accent-color:#FF6B35; }
+.ts-body { flex:1 1 320px; min-width:0; display:flex; flex-wrap:wrap; gap:7px; align-items:center; padding:8px 14px; max-height:100px; overflow-y:auto; overflow-x:hidden; }
+.ts-pill { display:inline-flex; align-items:center; gap:7px; background:white; border:2px solid #7FDBA6; border-radius:18px; padding:4px 8px 4px 11px; font-size:13px; font-weight:700; color:#1a1a1a; max-width:360px; box-shadow:0 1px 3px rgba(3,199,90,0.15); }
+.ts-pill input[type=checkbox] { width:16px; height:16px; cursor:pointer; flex-shrink:0; accent-color:#03C75A; }
 .ts-pill .ts-text { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:290px; cursor:text; }
-.ts-pill .td-edit { width:200px; border:1.5px solid #FF6B35; border-radius:6px; padding:2px 6px; font-size:13px; font-family:inherit; }
+.ts-pill .td-edit { width:200px; border:1.5px solid #03C75A; border-radius:6px; padding:2px 6px; font-size:13px; font-family:inherit; }
 .ts-pill .td-btn { opacity:0.45; font-size:13px; }
 .ts-pill:hover .td-btn { opacity:1; }
-.ts-pill.done { background:transparent; border-color:#E8D5C8; box-shadow:none; }
+.ts-pill.done { background:transparent; border-color:#D5E8DD; box-shadow:none; }
 .ts-pill.done .ts-text { color:#aaa; text-decoration:line-through; font-weight:600; }
 .ts-pill.late { background:#FFECEC; border-color:#F2A0A0; }
 .ts-pill .ts-ld { color:#CC0000; font-size:11px; font-weight:800; flex-shrink:0; }
-.ts-pill .td-btn.to-today { font-size:11px; font-weight:700; color:#C2410C; opacity:0.8; }
+.ts-pill .td-btn.to-today { font-size:11px; font-weight:700; color:#027A3A; opacity:0.8; }
 .ts-late-label { font-size:12px; font-weight:800; color:#CC0000; margin-left:6px; white-space:nowrap; }
-.ts-empty { font-size:13px; font-weight:700; color:#C2410C; }
+.ts-empty { font-size:13px; font-weight:700; color:#027A3A; }
 .ts-add { flex:0 0 auto; display:flex; align-items:center; gap:6px; padding:8px 8px 8px 4px; }
-.ts-add input { width:230px; border:2px solid #FF6B35; border-radius:18px; padding:7px 13px; font-size:13px; font-family:inherit; background:white; }
-.ts-add input:focus { outline:none; box-shadow:0 0 0 3px rgba(255,107,53,0.25); }
-.ts-add .ts-addbtn { background:#FF6B35; color:white; border:none; border-radius:18px; padding:7px 16px; font-size:13px; font-weight:800; cursor:pointer; font-family:inherit; }
-.ts-add .ts-addbtn:hover { background:#E85A25; }
+.ts-add input { width:230px; border:2px solid #03C75A; border-radius:18px; padding:7px 13px; font-size:13px; font-family:inherit; background:white; }
+.ts-add input:focus { outline:none; box-shadow:0 0 0 3px rgba(3,199,90,0.25); }
+.ts-add .ts-addbtn { background:#03C75A; color:white; border:none; border-radius:18px; padding:7px 16px; font-size:13px; font-weight:800; cursor:pointer; font-family:inherit; }
+.ts-add .ts-addbtn:hover { background:#02B152; }
 .ts-ctl { flex:0 0 auto; display:flex; align-items:center; gap:4px; padding:0 12px 0 2px; }
-.ts-ctl button { background:none; border:1.5px solid #FFB08A; color:#C2410C; border-radius:14px; padding:4px 10px; font-size:11px; font-weight:700; cursor:pointer; font-family:inherit; }
-.ts-ctl button:hover { background:#FF6B35; border-color:#FF6B35; color:white; }
-.today-strip.alldone { background:#EEF7F5; border-bottom-color:#3E7F78; box-shadow:0 3px 10px rgba(62,127,120,0.2); }
-.today-strip.alldone .ts-head { background:#3E7F78; }
+.ts-ctl button { background:none; border:1.5px solid #7FDBA6; color:#027A3A; border-radius:14px; padding:4px 10px; font-size:11px; font-weight:700; cursor:pointer; font-family:inherit; }
+.ts-ctl button:hover { background:#03C75A; border-color:#03C75A; color:white; }
+.today-strip.alldone { background:#F2FBF6; border-bottom-color:#028A3F; box-shadow:0 3px 10px rgba(2,138,63,0.2); }
+.today-strip.alldone .ts-head { background:#028A3F; }
 .today-strip.collapsed .ts-body, .today-strip.collapsed .ts-add { display:none; }
 .today-strip.collapsed .ts-sum { display:inline; }
 .today-strip.collapsed .ts-ctl { margin-left:auto; }
@@ -1585,7 +1585,7 @@ function renderTodo(){
   document.getElementById('todoAllHead').textContent=`📋 전체 미완료 ${cnt}건 (날짜를 누르면 이동)`;
   document.getElementById('todoAll').innerHTML=keys.length?keys.map(k=>{
     const dd=new Date(k+'T00:00:00');
-    const late=k<TODAY_KEY?'<span class="td-late">지남</span>':(k===TODAY_KEY?'<span class="td-late" style="color:#C2410C;">오늘</span>':'');
+    const late=k<TODAY_KEY?'<span class="td-late">지남</span>':(k===TODAY_KEY?'<span class="td-late" style="color:#027A3A;">오늘</span>':'');
     return `<div class="td-grp"><span class="td-grp-h${k===key?' cur':''}" onclick="todoJump('${k}')">${dd.getMonth()+1}/${dd.getDate()} (${DOW_KR[dd.getDay()]})${late}</span>${todos[k].filter(t=>!t.done).map(t=>todoRowHtml(k,t)).join('')}</div>`;
   }).join(''):'<div class="td-empty">미완료 할 일이 없어요 🎉</div>';
 }
@@ -1629,7 +1629,7 @@ function renderTodayStrip(){
   if(arr.length)h+=arr.map(t=>tsPillHtml(TODAY_KEY,t,false)).join('');
   else if(!lateCnt)h+='<span class="ts-empty">오늘 할 일이 아직 없어요 — 오른쪽 칸에 입력하면 바로 추가돼요 ➜</span>';
   else h+='<span class="ts-empty">오늘 등록된 할 일은 없어요</span>';
-  if(arr.length&&pend===0&&!lateCnt)h+='<span class="ts-empty" style="color:#3E7F78;">🎉 오늘 할 일 모두 완료!</span>';
+  if(arr.length&&pend===0&&!lateCnt)h+='<span class="ts-empty" style="color:#028A3F;">🎉 오늘 할 일 모두 완료!</span>';
   if(lateCnt){
     h+=`<span class="ts-late-label">⚠ 밀린 일 ${lateCnt}건</span>`;
     late.forEach(g=>{h+=g.list.map(t=>tsPillHtml(g.k,t,true)).join('');});
